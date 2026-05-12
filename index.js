@@ -12,11 +12,25 @@ app.listen(puerto, console.log(`Servidor encendido escuchando puerto ${puerto}`)
 
 //Rutas de consultas
 
+//Ruta asíncrona para leer los posts de la base de datos
 app.get("/posts", async (req, res) => {
   try {
-    const posts = await obtenerPosts();
-    console.log(posts);
-    return res.json(posts);
+    //Se usa try catch para manejar los errores
+    const posts = await obtenerPosts(); //Guardamos el objeto de respuesta en constante "posts"
+    return res.json(posts); //Respondemos al frontend el objeto "posts" en formato JSON para que pueda renderizar los posts
+  } catch (error) {
+    //Capturamos el error
+    console.log(error); //Mostramos el error en consola
+    return res.status(500).json({ message: "Internal server error" });
+  }
+});
+
+//Ruta asíncrona para agregar un post a la base de datos
+app.post("/posts", async (req, res) => {
+  try {
+    const { titulo, url, descripcion } = req.body;
+    await agregarPost(titulo, url, descripcion);
+    res.status(201).send("Post agregado con éxito");
   } catch (error) {
     console.log(error);
     return res.status(500).json({ message: "Internal server error" });
